@@ -7,7 +7,10 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
+
+import java.io.FileWriter;
 import java.io.IOException;
+import java.util.Scanner;
 
 /**
  * JavaFX App
@@ -57,10 +60,13 @@ public class App extends Application {
         Button backButton2 = new Button("Logout");
         Button viewTasks = new Button("View Tasks");
         Button deleteContact = new Button("Delete");
-
+        Button exportContact = new Button("Export");
+        Button importContact = new Button("Import");
 
         Button viewContact = new Button("View Contacts");
         Button deleteTask = new Button("Delete");
+        Button exportTask = new Button("Export");
+        Button importTask = new Button("Import");
 
 
         Button confirmCreateContact = new Button("Confirm");
@@ -106,7 +112,7 @@ public class App extends Application {
 
         deleteContact.setOnAction(e -> {
             Runnable r = (() -> {
-                item.removeItem(this.contactList.getSelectionModel().getSelectedIndex()); 
+                item.removeContact(this.contactList.getSelectionModel().getSelectedIndex()); 
             });
             Thread t = new Thread(r);
             t.start();   
@@ -159,6 +165,64 @@ public class App extends Application {
             Thread t = new Thread(r);
             t.start();
         });
+
+        exportContact.setOnAction(e -> {
+            Runnable r = (() -> {
+                try {
+                    FileWriter writer = new FileWriter("exportContacts.txt");
+                    Contact c = this.contactList.getSelectionModel().getSelectedItem();
+                    writer.write(c.toString());
+                    writer.close();
+                } catch (IOException exc) {
+                    exc.printStackTrace();
+                }
+            });
+            Thread t = new Thread(r);
+            t.start();
+        });
+
+        exportTask.setOnAction(e -> {
+            Runnable r = (() -> {
+                try {
+                    FileWriter writer = new FileWriter("exportTasks.txt");
+                    Task t = this.taskList.getSelectionModel().getSelectedItem();
+                    writer.write(t.toString());
+                    writer.close();
+                } catch (IOException exc) {
+                    exc.printStackTrace();
+                }
+            });
+            Thread t = new Thread(r);
+            t.start();
+        });
+        importContact.setOnAction(e -> {
+            Runnable r = (() -> {
+            try (Scanner scan = new Scanner("exportContacts.txt")) {
+                while (scan.hasNextLine()) {
+                    String[] data = scan.nextLine().split(" | ");
+                    Contact c = new Contact(data[0], data[1], data[2]);
+                    item.addContact(c);
+                }
+            }
+            });
+            Thread t = new Thread(r);
+            t.start();
+        });
+
+        importTask.setOnAction(e -> {
+            Runnable r = (() -> {
+            try (Scanner scan = new Scanner("exportTasks.txt")) {
+                while (scan.hasNextLine()) {
+                    String[] data = scan.nextLine().split(" | ");
+                    Task t = new Task(data[0], data[1], false);
+                    item.addTask(t);
+                }
+            }
+            });
+            Thread t = new Thread(r);
+            t.start();
+        });
+        
         //startup
         b.setCenter(loginLayout);
         scene = new Scene(b, 480, 360);

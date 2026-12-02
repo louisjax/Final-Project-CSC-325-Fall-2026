@@ -30,6 +30,22 @@ public class Item implements listManager {
         }
     }
 
+    public void removeContact(int index) {
+        try {
+            contacts.remove(index);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void removeTask(int index) {
+        try {
+            tasks.remove(index);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
     @Override
     public ArrayList<Item> getAllItems() {
         return items;
